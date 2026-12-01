@@ -17,7 +17,7 @@ DOCKER_IMAGE := tailscale-android-build-amd64-20261106-1
 # integration tests. Bump this tag when docker/Dockerfile.android-integration
 # or the required tool versions change, using:
 # tailscale-android-integration-amd64-YYYYMMDD-N
-ANDROID_INTEGRATION_DOCKER_IMAGE := tailscale-android-integration-amd64-20261106-2
+ANDROID_INTEGRATION_DOCKER_IMAGE := tailscale-android-integration-amd64-20261118-1
 export TS_USE_TOOLCHAIN=1
 
 # If set, additional comma-separated build tags passed to the libtailscale Go
@@ -26,6 +26,12 @@ export TS_USE_TOOLCHAIN=1
 # As of 2026-04-15, we disable netmap caching on Android until we have UI
 # affordances for debugging it.
 GOMOBILE_BUILD_TAGS := ts_omit_cachenetmap
+
+# GOMOBILE_TARGET is the gomobile bind -target value. The default builds
+# libtailscale for all Android ABIs. CI jobs that only run the APK on an
+# x86_64 emulator set it to android/amd64, which builds a quarter as much Go
+# code.
+GOMOBILE_TARGET ?= android
 
 # Pull androidApiLevel from gradle.properties.
 ANDROID_API_LEVEL := $(shell grep '^androidApiLevel=' android/gradle.properties | cut -d'=' -f2)
@@ -64,7 +70,14 @@ export VERSION_CODE_BASE
 # Define output filenames.
 LIBTAILSCALE_AAR := android/libs/libtailscale.aar
 UNSTRIPPED_AAR := android/libs/libtailscale_unstripped.aar
-ARM64_SO_PATH := jni/arm64-v8a/libgojni.so
+
+# GOJNI_SO_PATH is the libgojni.so within the AAR that we strip and from which
+# we extract debug symbols.
+ifeq ($(GOMOBILE_TARGET),android/amd64)
+GOJNI_SO_PATH := jni/x86_64/libgojni.so
+else
+GOJNI_SO_PATH := jni/arm64-v8a/libgojni.so
+endif
 
 # Compute an absolute path for the unstripped AAR.
 ABS_UNSTRIPPED_AAR := $(shell pwd)/$(UNSTRIPPED_AAR)
@@ -255,7 +268,7 @@ build-unstripped-aar: tailscale.version $(GOBIN)/gomobile
 	rm -f $(ABS_UNSTRIPPED_AAR)
 	# The -linkmode=external -extldflags=-Wl,-z,max-page-size=16384 is specific to NDK 23
 	# to support 16kb page sizes.  Your mileage may vary with other NDK versions.
-	$(GOBIN)/gomobile bind -target android -androidapi 26 \
+	$(GOBIN)/gomobile bind -target $(GOMOBILE_TARGET) -androidapi 26 \
 		-tags "$$(./build-tags.sh) $(GOMOBILE_BUILD_TAGS)" \
 		-ldflags "-linkmode=external -extldflags=-Wl,-z,max-page-size=16384 $$(./version-ldflags.sh)" \
 		-o $(ABS_UNSTRIPPED_AAR) ./libtailscale || { echo "gomobile bind failed"; exit 1; }
@@ -268,12 +281,10 @@ $(UNSTRIPPED_AAR): build-unstripped-aar
 
 libgojni.so.unstripped: $(UNSTRIPPED_AAR)
 	@echo "Extracting libgojni.so from unstripped AAR..."
-	@if unzip -p $(ABS_UNSTRIPPED_AAR) jni/arm64-v8a/libgojni.so > libgojni.so.unstripped; then \
-	    echo "Found arm64-v8a libgojni.so"; \
-	elif unzip -p $(ABS_UNSTRIPPED_AAR) jni/armeabi-v7a/libgojni.so > libgojni.so.unstripped; then \
-	    echo "Found armeabi-v7a libgojni.so"; \
+	@if unzip -p $(ABS_UNSTRIPPED_AAR) $(GOJNI_SO_PATH) > libgojni.so.unstripped; then \
+	    echo "Found $(GOJNI_SO_PATH)"; \
 	else \
-	    echo "Neither jni/arm64-v8a/libgojni.so nor jni/armeabi-v7a/libgojni.so was found."; \
+	    echo "$(GOJNI_SO_PATH) was not found."; \
 	    echo "Listing contents of $(ABS_UNSTRIPPED_AAR):"; \
 	    unzip -l $(ABS_UNSTRIPPED_AAR); exit 1; \
 	fi
@@ -291,7 +302,7 @@ $(LIBTAILSCALE_AAR): libgojni.so.stripped $(UNSTRIPPED_AAR)
 	rm -rf temp_aar
 	mkdir temp_aar
 	unzip $(ABS_UNSTRIPPED_AAR) -d temp_aar
-	cp libgojni.so.stripped temp_aar/$(ARM64_SO_PATH)
+	cp libgojni.so.stripped temp_aar/$(GOJNI_SO_PATH)
 	(cd temp_aar && zip -r ../$(LIBTAILSCALE_AAR) .)
 	rm -rf temp_aar
 
@@ -465,6 +476,8 @@ DOCKER_ANDROID_INTEGRATION_DIR := $(CURDIR)/.android-integration-docker
 DOCKER_GRADLE_DIR := $(CURDIR)/.gradle-docker
 DOCKER_GO_CACHE_DIR := $(CURDIR)/.cache-docker
 ANDROID_INTEGRATION_ARTIFACTS_DIR := integration-artifacts
+ANDROID_TEST_SUMMARY := android-test-summary.md
+ANDROID_TEST_RESULTS := android-test-results.json
 
 .PHONY: docker-android-dir
 docker-android-dir:
@@ -482,22 +495,39 @@ docker-run-build: clean jarsign-env docker-build-image docker-android-dir ## Run
 
 .PHONY: docker-tailscale-debug
 docker-tailscale-debug: docker-build-image docker-android-dir ## Build tailscale-debug.apk inside the docker env (stable signer across runs)
-	@docker run --rm $(DOCKER_RUN_VOLS) $(DOCKER_IMAGE) make tailscale-debug
+	@docker run --rm $(DOCKER_RUN_VOLS) $(DOCKER_IMAGE) make tailscale-debug GOMOBILE_TARGET=$(GOMOBILE_TARGET)
 
-.PHONY: android-integration-test
-android-integration-test: docker-tailscale-debug android-integration-test-run ## Build APK and run adb-backed Android integration tests in Docker
-
-.PHONY: android-integration-test-run
-android-integration-test-run: docker-build-android-integration-image docker-android-integration-dir ## Run adb-backed Android integration tests in Docker using existing APK
+define run-androidvmtest
+	@rm -f $(ANDROID_TEST_SUMMARY) $(ANDROID_TEST_RESULTS)
 	@docker run --rm --device /dev/kvm \
 		-v $(CURDIR):/workspace \
 		-v $(DOCKER_ANDROID_INTEGRATION_DIR):/root/.android \
 		-v $(DOCKER_GO_CACHE_DIR):/root/.cache \
 		--env GOPATH=/root/.cache/go \
 		--env GOMODCACHE=/root/.cache/go/pkg/mod \
+		--env GITHUB_ACTIONS \
+		--env GITHUB_REPOSITORY \
+		--env GITHUB_STEP_SUMMARY=/workspace/$(ANDROID_TEST_SUMMARY) \
+		--env TS_TESTWRAPPER_RESULTS_JSON=/workspace/$(ANDROID_TEST_RESULTS) \
+		--env TS_TESTWRAPPER_RESULTS_SUMMARY \
 		-w /workspace \
 		$(ANDROID_INTEGRATION_DOCKER_IMAGE) \
-		/usr/local/bin/run-android-integration-test /workspace/$(DEBUG_APK) -artifacts -outputdir=/workspace/$(ANDROID_INTEGRATION_ARTIFACTS_DIR)
+		/usr/local/bin/run-android-integration-test /workspace/$(DEBUG_APK) -artifacts -outputdir=/workspace/$(ANDROID_INTEGRATION_ARTIFACTS_DIR) $(1)
+endef
+
+.PHONY: android-integration-test
+android-integration-test: docker-tailscale-debug android-integration-test-run ## Build APK and run adb-backed Android integration tests in Docker
+
+.PHONY: android-integration-test-run
+android-integration-test-run: docker-build-android-integration-image docker-android-integration-dir ## Run adb-backed Android integration tests in Docker using existing APK
+	$(call run-androidvmtest,-run '^TestAndroid' -skip '^TestAndroidSmoke$$')
+
+.PHONY: android-smoke-test
+android-smoke-test: docker-tailscale-debug android-smoke-test-run ## Build APK and run the Android UI smoke test in Docker
+
+.PHONY: android-smoke-test-run
+android-smoke-test-run: docker-build-android-integration-image docker-android-integration-dir ## Run the Android UI smoke test in Docker using existing APK
+	$(call run-androidvmtest,-run '^TestAndroidSmoke$$')
 
 .PHONY: docker-remove-build-image
 docker-remove-build-image: ## Removes the current docker build image

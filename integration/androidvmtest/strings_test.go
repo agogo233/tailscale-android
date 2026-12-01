@@ -13,31 +13,81 @@ import (
 )
 
 const (
-	strAccounts           = "accounts"
-	strAddAccount         = "add_account_short"
-	strAddProfileFailed   = "add_profile_failed_title"
-	strAuthKeyExplanation = "auth_key_explanation"
-	strAuthKeyMenu        = "auth_key_menu"
-	strConnected          = "connected"
-	strContinue           = "_continue"
-	strCustomControlDesc  = "custom_control_menu_desc"
-	strCustomControlMenu  = "custom_control_menu"
-	strGetStarted         = "getStarted"
-	strLoginToJoin        = "login_to_join_your_tailnet"
+	strAccounts                 = "accounts"
+	strAddAccount               = "add_account_short"
+	strAddAnotherAccount        = "add_account"
+	strAddNewRoute              = "add_new_route"
+	strAddProfileFailed         = "add_profile_failed_title"
+	strAllowLANAccess           = "allow_lan_access"
+	strAppName                  = "app_name"
+	strAuthKeyExplanation       = "auth_key_explanation"
+	strAuthKeyMenu              = "auth_key_menu"
+	strChooseExitNode           = "choose_exit_node"
+	strConnected                = "connected"
+	strContinue                 = "_continue"
+	strCustomControlDesc        = "custom_control_menu_desc"
+	strCustomControlMenu        = "custom_control_menu"
+	strDNSSettings              = "dns_settings"
+	strDeleteRoute              = "delete_route"
+	strDisable                  = "disable"
+	strExitNode                 = "exit_node"
+	strFailedToSave             = "failed_to_save"
+	strGetStarted               = "getStarted"
+	strLogOut                   = "log_out"
+	strLoginToJoin              = "login_to_join_your_tailnet"
+	strLogoutFailed             = "logout_failed_title"
+	strNone                     = "none"
+	strOK                       = "ok"
+	strResolvers                = "resolvers"
+	strSettingsTitle            = "settings_title"
+	strShare                    = "share"
+	strSubnetRouting            = "subnet_routing"
+	strTaildropDirPickerButton  = "taildrop_directory_picker_button"
+	strTaildropFileReceived     = "taildrop_file_received"
+	strTaildropSavedInDirectory = "taildrop_saved_in_directory"
+	strTaildropShareFailedShort = "taildrop_share_failed_short"
+	strTaildropShareFailedTitle = "taildrop_share_failed_title"
+	strUseTSDNS                 = "use_ts_dns"
+	strUseTailscaleSubnets      = "use_tailscale_subnets"
 )
 
 var smokeStrings = []string{
 	strAccounts,
 	strAddAccount,
+	strAddAnotherAccount,
+	strAddNewRoute,
 	strAddProfileFailed,
+	strAllowLANAccess,
+	strAppName,
 	strAuthKeyExplanation,
 	strAuthKeyMenu,
+	strChooseExitNode,
 	strConnected,
 	strContinue,
 	strCustomControlDesc,
 	strCustomControlMenu,
+	strDNSSettings,
+	strDeleteRoute,
+	strDisable,
+	strExitNode,
+	strFailedToSave,
 	strGetStarted,
+	strLogOut,
 	strLoginToJoin,
+	strLogoutFailed,
+	strNone,
+	strOK,
+	strResolvers,
+	strSettingsTitle,
+	strShare,
+	strSubnetRouting,
+	strTaildropDirPickerButton,
+	strTaildropFileReceived,
+	strTaildropSavedInDirectory,
+	strTaildropShareFailedShort,
+	strTaildropShareFailedTitle,
+	strUseTSDNS,
+	strUseTailscaleSubnets,
 }
 
 var androidStringEscapes = strings.NewReplacer(`\'`, `'`, `\"`, `"`, `\n`, "\n", `\\`, `\`)
