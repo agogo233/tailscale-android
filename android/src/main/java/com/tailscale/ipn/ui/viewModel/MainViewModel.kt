@@ -184,13 +184,13 @@ class MainViewModel(private val appViewModel: AppViewModel) : IpnViewModel() {
     // Track the user readable connection progress
     viewModelScope.launch {
       combine(
-          Notifier.state,
-          Notifier.prefs,
-          Notifier.browseToURL,
-          isVpnActive,
-      ) { state, prefs, browseToUrl, active ->
-        ConnectionStatus.compute(state, prefs?.ControlURL, browseToUrl, active)
-      }
+              Notifier.state,
+              Notifier.prefs,
+              Notifier.browseToURL,
+              isVpnActive,
+          ) { state, prefs, browseToUrl, active ->
+            ConnectionStatus.compute(state, prefs?.ControlURL, browseToUrl, active)
+          }
           .collect { connectionStatus.set(it) }
     }
 

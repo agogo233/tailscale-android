@@ -59,9 +59,7 @@ fun ControlServerView(backToSettings: () -> Unit, dataSource: CustomControlURLLo
           strings = strings,
           inProgress = inProgress,
           initialText = initialUrl,
-          onSubmitAction = { url, key ->
-            loginViewModel.setControlURL(url, key, backToSettings)
-          },
+          onSubmitAction = { url, key -> loginViewModel.setControlURL(url, key, backToSettings) },
       )
     }
   }
