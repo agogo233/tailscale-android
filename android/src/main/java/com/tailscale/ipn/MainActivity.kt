@@ -72,6 +72,7 @@ import com.tailscale.ipn.ui.dataSource.UserSwitcherDataSourceImpl
 import com.tailscale.ipn.ui.model.Ipn
 import com.tailscale.ipn.ui.navigation.AboutRoute
 import com.tailscale.ipn.ui.navigation.BugReportRoute
+import com.tailscale.ipn.ui.navigation.ControlServerRoute
 import com.tailscale.ipn.ui.navigation.DNSSettingsRoute
 import com.tailscale.ipn.ui.navigation.ExitNodesRoute
 import com.tailscale.ipn.ui.navigation.HealthRoute
@@ -103,6 +104,7 @@ import com.tailscale.ipn.ui.util.set
 import com.tailscale.ipn.ui.util.universalFit
 import com.tailscale.ipn.ui.view.AboutView
 import com.tailscale.ipn.ui.view.BugReportView
+import com.tailscale.ipn.ui.view.ControlServerView
 import com.tailscale.ipn.ui.view.DNSSettingsView
 import com.tailscale.ipn.ui.view.ExitNodePickerView
 import com.tailscale.ipn.ui.view.HealthView
@@ -384,6 +386,7 @@ class MainActivity : ComponentActivity() {
                       onNavigateToManagedBy = { navController.navigate(ManagedByRoute) },
                       onNavigateToUserSwitcher = { navController.navigate(UserSwitcherRoute) },
                       onNavigateToPermissions = { navController.navigate(PermissionsRoute) },
+                      onNavigateToControlServer = { navController.navigate(ControlServerRoute) },
                       onBackToSettings = backTo<SettingsRoute>(),
                       onNavigateBackHome = backTo<MainRoute>(),
                   )
@@ -554,6 +557,13 @@ class MainActivity : ComponentActivity() {
                 val dataSource = remember { LoginActionsDataSourceImpl() }
                 LoginWithCustomControlURLView(
                     customLoginNav = customLoginNav,
+                    dataSource = dataSource,
+                )
+              }
+              composable<ControlServerRoute> {
+                val dataSource = remember { LoginActionsDataSourceImpl() }
+                ControlServerView(
+                    backToSettings = backTo<SettingsRoute>(),
                     dataSource = dataSource,
                 )
               }

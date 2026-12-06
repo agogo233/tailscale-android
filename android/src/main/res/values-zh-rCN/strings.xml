@@ -94,6 +94,12 @@
     <string name="please_login">需要登录</string>
     <string name="stopped">未连接</string>
     <string name="connect_to_vpn">连接 VPN</string>
+    <string name="initializing">正在初始化…</string>
+    <string name="connecting_to_server">正在连接 %1$s…</string>
+    <string name="waiting_for_login">等待登录完成…</string>
+    <string name="establishing_tunnel">正在建立 VPN 隧道…</string>
+    <string name="connected_to_server">已连接到 %1$s</string>
+    <string name="stopping_tunnel">正在断开连接…</string>
 
     <!-- Time conversion templates -->
     <string name="under_a_minute">不到一分钟</string>
@@ -130,6 +136,11 @@
     <string name="invalidAuthKeyTitle">密钥无效</string>
     <string name="custom_control_url_title">自定义控制服务器 URL</string>
     <string name="auth_key_input_title">授权密钥</string>
+    <string name="control_server">控制服务器</string>
+    <string name="control_server_official">Tailscale 官方服务</string>
+    <string name="control_server_custom">自定义服务 · %1$s</string>
+    <string name="control_server_unset">未设置</string>
+    <string name="control_server_change_warning">更换服务器会断开当前连接，并可能需要重新登录。</string>
     <string name="delete_tailnet">删除 Tailnet</string>
     <string name="contact_support">联系支持团队</string>
     <string name="request_deletion_nonowner">所有与数据移除或删除相关的请求均由我们的支持团队处理。要提交请求，请点击下方的“联系支持团队”按钮，在浏览器中打开我们的联系表单。填写表单后，客户支持工程师将直接为你提供协助。</string>

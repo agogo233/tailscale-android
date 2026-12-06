@@ -37,6 +37,7 @@ import com.tailscale.ipn.ui.components.Header
 import com.tailscale.ipn.ui.components.ListItemSwitch
 import com.tailscale.ipn.ui.components.ListItemText
 import com.tailscale.ipn.ui.dataSource.SettingsDataSource
+import com.tailscale.ipn.ui.model.Ipn
 import com.tailscale.ipn.ui.model.IpnLocal
 import com.tailscale.ipn.ui.theme.AppTheme
 import com.tailscale.ipn.ui.theme.link
@@ -48,6 +49,7 @@ import com.tailscale.ipn.ui.viewModel.MainViewModel
 import com.tailscale.ipn.ui.viewModel.SettingsNav
 import com.tailscale.ipn.ui.viewModel.SettingsViewModel
 import com.tailscale.ipn.ui.viewModel.SettingsViewModelFactory
+import com.tailscale.ipn.util.ControlServer
 import kotlin.Boolean
 
 @Composable
@@ -63,6 +65,7 @@ fun SettingsView(
   val settingsViewModel: SettingsViewModel = viewModel(factory = factory)
 
   val user by mainViewModel.loggedInUser.collectAsStateWithLifecycle()
+  val prefs by mainViewModel.prefs.collectAsStateWithLifecycle()
   val managedByOrganization by mainViewModel.managedByOrganization.collectAsStateWithLifecycle()
   val isAdmin by settingsViewModel.isAdmin.collectAsStateWithLifecycle()
   val tailnetLockEnabled by settingsViewModel.tailNetLockEnabled.collectAsStateWithLifecycle()
@@ -91,6 +94,7 @@ fun SettingsView(
               isDebugBuild = BuildConfig.DEBUG,
               appVersion = AppVersion.Short(),
           ),
+      controlServerSubtitle = controlServerSubtitle(user, prefs),
       nav = settingsNav,
       isTv = isAndroidTV(),
       toggleIsClientRemoteLoggingEnabled = settingsViewModel::toggleIsClientRemoteLoggingEnabled,
@@ -122,6 +126,17 @@ fun SettingsView(
           }
         },
     )
+  }
+}
+
+@Composable
+private fun controlServerSubtitle(user: IpnLocal.LoginProfile?, prefs: Ipn.Prefs?): String {
+  val url = prefs?.ControlURL ?: user?.ControlURL
+  return when {
+    ControlServer.isCustom(url) ->
+        stringResource(R.string.control_server_custom, ControlServer.hostname(url).orEmpty())
+    ControlServer.isOfficial(url) -> stringResource(R.string.control_server_official)
+    else -> stringResource(R.string.control_server_unset)
   }
 }
 
@@ -163,6 +178,7 @@ private data class SettingsUIState(
 @Composable
 private fun SettingsScreen(
     state: SettingsUIState,
+    controlServerSubtitle: String,
     nav: SettingsNav,
     isTv: Boolean,
     toggleIsClientRemoteLoggingEnabled: () -> Unit,
@@ -194,6 +210,13 @@ private fun SettingsScreen(
       }
 
       Lists.SectionDivider()
+      ListItemText(
+          R.string.control_server,
+          subtitle = controlServerSubtitle,
+          onClick = nav.onNavigateToControlServer,
+      )
+
+      Lists.ItemDivider()
       ListItemText(
           R.string.dns_settings,
           subtitle =
@@ -300,6 +323,7 @@ private fun SettingsPreview() {
                 isDebugBuild = true,
                 appVersion = "1.104.0",
             ),
+        controlServerSubtitle = "Official Tailscale service",
         nav =
             SettingsNav(
                 onNavigateToBugReport = {},
@@ -312,6 +336,7 @@ private fun SettingsPreview() {
                 onNavigateToManagedBy = {},
                 onNavigateToUserSwitcher = {},
                 onNavigateToPermissions = {},
+                onNavigateToControlServer = {},
                 onNavigateBackHome = {},
                 onBackToSettings = {},
             ),

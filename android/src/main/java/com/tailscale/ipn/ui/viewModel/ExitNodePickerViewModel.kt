@@ -10,6 +10,7 @@ import com.tailscale.ipn.ui.dataSource.ExitNodePickerDataSource
 import com.tailscale.ipn.ui.model.ExitNode
 import com.tailscale.ipn.ui.model.Ipn
 import com.tailscale.ipn.ui.util.AdvertisedRoutesHelper
+import com.tailscale.ipn.util.ControlServer
 import java.util.TreeMap
 import kotlin.coroutines.resume
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -139,7 +140,7 @@ class ExitNodePickerViewModel(private val dataSource: ExitNodePickerDataSource) 
                 // Only show the Mullvad info view if the user is an admin and is using a Tailscale
                 // control server, as it wouldn't be actionable information otherwise.
                 _shouldShowMullvadInfo.value =
-                    netmap.SelfNode.isAdmin && prefs.ControlURL.endsWith(".tailscale.com")
+                    netmap.SelfNode.isAdmin && ControlServer.isOfficial(prefs.ControlURL)
               }
             }
           }

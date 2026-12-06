@@ -15,8 +15,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.tailscale.ipn.App
-import com.tailscale.ipn.R
 import com.tailscale.ipn.mdm.MDMSettings
+import com.tailscale.ipn.ui.model.ConnectionStatus
 import com.tailscale.ipn.ui.model.Favorites
 import com.tailscale.ipn.ui.model.Ipn.State
 import com.tailscale.ipn.ui.model.Tailcfg
@@ -54,8 +54,9 @@ class MainViewModelFactory(private val appViewModel: AppViewModel) : ViewModelPr
 
 @OptIn(FlowPreview::class)
 class MainViewModel(private val appViewModel: AppViewModel) : IpnViewModel() {
-  // The user readable state of the system
-  val stateRes: StateFlow<Int> = MutableStateFlow(userStringRes(State.NoState, State.NoState, true))
+  // The user readable connection progress of the system
+  val connectionStatus: StateFlow<ConnectionStatus> =
+      MutableStateFlow(ConnectionStatus.compute(Notifier.state.value, null, null, false))
 
   // The expected state of the VPN toggle
   private val _vpnToggleState = MutableStateFlow(false)
@@ -165,8 +166,6 @@ class MainViewModel(private val appViewModel: AppViewModel) : IpnViewModel() {
       var previousState: State? = null
       combine(Notifier.state, isVpnActive) { state, active -> state to active }
           .collect { (currentState, active) ->
-            // Determine the correct state resource string
-            stateRes.set(userStringRes(currentState, previousState, active))
             // Determine if the VPN toggle should be on
             val isOn =
                 when {
@@ -180,6 +179,18 @@ class MainViewModel(private val appViewModel: AppViewModel) : IpnViewModel() {
             // Update the previous state
             previousState = currentState
           }
+    }
+
+    // Track the user readable connection progress
+    viewModelScope.launch {
+      combine(
+          Notifier.state,
+          Notifier.prefs,
+          Notifier.browseToURL,
+          isVpnActive,
+      ) { state, prefs, browseToUrl, active ->
+        ConnectionStatus.compute(state, prefs?.ControlURL, browseToUrl, active)
+      }.collect { connectionStatus.set(it) }
     }
 
     viewModelScope.launch {
@@ -299,20 +310,5 @@ class MainViewModel(private val appViewModel: AppViewModel) : IpnViewModel() {
   fun setVpnPermissionLauncher(launcher: ActivityResultLauncher<Intent>) {
     // No intent means we're already authorized
     vpnPermissionLauncher = launcher
-  }
-}
-
-private fun userStringRes(currentState: State?, previousState: State?, vpnActive: Boolean): Int {
-  return when {
-    previousState == State.NoState && currentState == State.Starting -> R.string.starting
-    currentState == State.NoState -> R.string.placeholder
-    currentState == State.InUseOtherUser -> R.string.placeholder
-    currentState == State.NeedsLogin ->
-        if (vpnActive) R.string.please_login else R.string.connect_to_vpn
-    currentState == State.NeedsMachineAuth -> R.string.needs_machine_auth
-    currentState == State.Stopped -> R.string.stopped
-    currentState == State.Starting -> R.string.starting
-    currentState == State.Running -> if (vpnActive) R.string.connected else R.string.placeholder
-    else -> R.string.placeholder
   }
 }

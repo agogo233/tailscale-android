@@ -7,6 +7,8 @@ import com.tailscale.ipn.UninitializedApp
 import com.tailscale.ipn.ui.localapi.Client
 import com.tailscale.ipn.ui.model.Ipn
 import com.tailscale.ipn.ui.model.deepCopy
+import com.tailscale.ipn.ui.util.ControlURLStore
+import com.tailscale.ipn.util.ControlServer
 import com.tailscale.ipn.util.TSLog
 import kotlinx.coroutines.CoroutineScope
 
@@ -60,7 +62,14 @@ class LoginActionsDataSourceImpl :
     if (authKey != null) {
       prefs.WantRunning = true
     }
-    login(scope, prefs, authKey, completionHandler)
+    login(scope, prefs, authKey) { result ->
+      result.onSuccess {
+        if (ControlServer.isCustom(controlURL)) {
+          ControlURLStore.save(controlURL)
+        }
+      }
+      completionHandler(result)
+    }
   }
 
   override fun login(
@@ -80,11 +89,7 @@ class LoginActionsDataSourceImpl :
 
     // Inject ControlURL from build-time constant if set (e.g. by CI <server_Address> replacement)
     val buildControlUrl = Ipn.Prefs().ControlURL
-    if (
-        buildControlUrl.isNotEmpty() &&
-            buildControlUrl != "<server_Address>" &&
-            finalMaskedPrefs.ControlURLSet != true
-    ) {
+    if (ControlServer.isCustom(buildControlUrl) && finalMaskedPrefs.ControlURLSet != true) {
       finalMaskedPrefs.ControlURL = buildControlUrl
     }
 

@@ -85,6 +85,8 @@ import com.tailscale.ipn.R
 import com.tailscale.ipn.mdm.MDMSettings
 import com.tailscale.ipn.mdm.ShowHide
 import com.tailscale.ipn.ui.Links
+import com.tailscale.ipn.ui.model.ConnectionPhase
+import com.tailscale.ipn.ui.model.ConnectionStatus
 import com.tailscale.ipn.ui.model.Ipn
 import com.tailscale.ipn.ui.model.IpnLocal
 import com.tailscale.ipn.ui.model.Netmap
@@ -147,8 +149,8 @@ fun MainView(
         val isOn by viewModel.vpnToggleState.collectAsState()
         val state by viewModel.ipnState.collectAsState()
         val user by viewModel.loggedInUser.collectAsState()
-        val stateVal by viewModel.stateRes.collectAsState(initial = R.string.placeholder)
-        val stateStr = stringResource(id = stateVal)
+        val status by viewModel.connectionStatus.collectAsState()
+        val stateStr = statusText(status)
         val netmap by viewModel.netmap.collectAsState()
         val showExitNodePicker by MDMSettings.exitNodesPicker.flow.collectAsState()
         val disableToggle by MDMSettings.forceEnabled.flow.collectAsState()
@@ -285,6 +287,32 @@ fun MainView(
         }
       }
     }
+  }
+}
+
+// Translates a ConnectionStatus snapshot into the short header string shown
+// next to the account, e.g. "Connecting to headscale.example.com…".
+@Composable
+private fun statusText(status: ConnectionStatus): String {
+  val host = status.serverHost
+  return when (status.phase) {
+    ConnectionPhase.INITIALIZING -> stringResource(R.string.initializing)
+    ConnectionPhase.CONNECTING ->
+        if (host != null) stringResource(R.string.connecting_to_server, host)
+        else stringResource(R.string.starting)
+    ConnectionPhase.NEEDS_LOGIN ->
+        if (status.waitingForBrowser) stringResource(R.string.waiting_for_login)
+        else stringResource(R.string.please_login)
+    ConnectionPhase.NEEDS_AUTH -> stringResource(R.string.needs_machine_auth)
+    ConnectionPhase.ESTABLISHING_TUNNEL -> stringResource(R.string.establishing_tunnel)
+    ConnectionPhase.CONNECTED ->
+        if (status.isCustomServer && host != null) {
+          stringResource(R.string.connected_to_server, host)
+        } else {
+          stringResource(R.string.connected)
+        }
+    ConnectionPhase.STOPPING -> stringResource(R.string.stopping_tunnel)
+    ConnectionPhase.STOPPED -> stringResource(R.string.stopped)
   }
 }
 

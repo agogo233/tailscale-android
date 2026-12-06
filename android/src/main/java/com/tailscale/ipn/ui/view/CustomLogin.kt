@@ -39,6 +39,7 @@ import com.tailscale.ipn.ui.dataSource.CustomControlURLLoginDataSource
 import com.tailscale.ipn.ui.theme.AppTheme
 import com.tailscale.ipn.ui.theme.listItem
 import com.tailscale.ipn.ui.util.AndroidTVUtil
+import com.tailscale.ipn.ui.util.ControlURLStore
 import com.tailscale.ipn.ui.util.LoadingIndicator
 import com.tailscale.ipn.ui.viewModel.CustomLoginNav
 import com.tailscale.ipn.ui.viewModel.LoginWithAuthKeyViewModel
@@ -87,11 +88,13 @@ fun LoginWithCustomControlURLView(
       }
   ) { innerPadding ->
     val inProgress by loginWithCustomControlURLViewModel.inProgress.collectAsStateWithLifecycle()
+    val initialUrl = remember { ControlURLStore.load().orEmpty() }
     LoadingIndicator.Wrap {
       LoginView(
           innerPadding = innerPadding,
           strings = strings,
           inProgress = inProgress,
+          initialText = initialUrl,
           onSubmitAction = { url, key ->
             loginWithCustomControlURLViewModel.setControlURL(
                 url,
@@ -152,13 +155,14 @@ fun LoginWithAuthKeyView(
 }
 
 @Composable
-private fun LoginView(
+internal fun LoginView(
     innerPadding: PaddingValues = PaddingValues(16.dp),
     strings: LoginViewStrings,
     inProgress: Boolean = false,
+    initialText: String = "",
     onSubmitAction: (String, String) -> Unit,
 ) {
-  var textVal by remember { mutableStateOf("") }
+  var textVal by remember(initialText) { mutableStateOf(initialText) }
   var secondVal by remember { mutableStateOf("") }
 
   Column(

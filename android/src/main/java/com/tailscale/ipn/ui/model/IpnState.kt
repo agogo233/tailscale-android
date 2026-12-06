@@ -3,7 +3,7 @@
 
 package com.tailscale.ipn.ui.model
 
-import java.net.URL
+import com.tailscale.ipn.util.ControlServer
 import kotlinx.serialization.Serializable
 
 class IpnState {
@@ -140,23 +140,12 @@ class IpnLocal {
       return ID.isEmpty()
     }
 
-    // Returns true if the profile uses a custom control server (not Tailscale SaaS).
-    private fun isUsingCustomControlServer(): Boolean {
-      return ControlURL != null && ControlURL != "https://controlplane.tailscale.com"
-    }
-
     // Returns the hostname of the custom control server, if any was set.
     //
-    // Returns null if the ControlURL provided by the backend is an invalid URL, and
-    // a hostname cannot be extracted.
+    // Returns null if the ControlURL provided by the backend is an invalid
+    // URL, or when the profile uses the official Tailscale service.
     fun customControlServerHostname(): String? {
-      if (!isUsingCustomControlServer()) return null
-
-      return try {
-        URL(ControlURL).host
-      } catch (e: Exception) {
-        null
-      }
+      return if (ControlServer.isCustom(ControlURL)) ControlServer.hostname(ControlURL) else null
     }
   }
 }

@@ -102,6 +102,12 @@
     <string name="please_login">Login required</string>
     <string name="stopped">Not connected</string>
     <string name="connect_to_vpn">Connect to VPN</string>
+    <string name="initializing">Initializing…</string>
+    <string name="connecting_to_server">Connecting to %1$s…</string>
+    <string name="waiting_for_login">Waiting for login to complete…</string>
+    <string name="establishing_tunnel">Establishing the VPN tunnel…</string>
+    <string name="connected_to_server">Connected to %1$s</string>
+    <string name="stopping_tunnel">Disconnecting…</string>
 
     <!-- Time conversion templates -->
     <string name="under_a_minute">under a minute</string>
@@ -139,6 +145,11 @@
     <string name="invalidAuthKeyTitle">Invalid key</string>
     <string name="custom_control_url_title">Custom control server URL</string>
     <string name="auth_key_input_title">Auth key</string>
+    <string name="control_server">Control server</string>
+    <string name="control_server_official">Official Tailscale service</string>
+    <string name="control_server_custom">Custom service · %1$s</string>
+    <string name="control_server_unset">Not set</string>
+    <string name="control_server_change_warning">Changing the server disconnects Tailscale and may require logging in again.</string>
     <string name="delete_tailnet">Delete tailnet</string>
     <string name="contact_support">Contact support</string>
     <string name="request_deletion_nonowner">All requests related to the removal or deletion of data are handled by our Support team. To open a request, tap the Contact Support button below to be taken to our contact form in the browser. Complete the form, and a Customer Support Engineer will work with you directly to assist.</string>
