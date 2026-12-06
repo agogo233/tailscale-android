@@ -37,14 +37,16 @@ data class ConnectionStatus(
       val phase =
           when (state) {
             null,
-            State.NoState -> INITIALIZING
-            State.Starting -> if (vpnActive) ESTABLISHING_TUNNEL else CONNECTING
-            State.NeedsLogin -> NEEDS_LOGIN
-            State.NeedsMachineAuth -> NEEDS_AUTH
-            State.Running -> if (vpnActive) CONNECTED else ESTABLISHING_TUNNEL
-            State.Stopping -> STOPPING
+            State.NoState -> ConnectionPhase.INITIALIZING
+            State.Starting ->
+                if (vpnActive) ConnectionPhase.ESTABLISHING_TUNNEL else ConnectionPhase.CONNECTING
+            State.NeedsLogin -> ConnectionPhase.NEEDS_LOGIN
+            State.NeedsMachineAuth -> ConnectionPhase.NEEDS_AUTH
+            State.Running ->
+                if (vpnActive) ConnectionPhase.CONNECTED else ConnectionPhase.ESTABLISHING_TUNNEL
+            State.Stopping -> ConnectionPhase.STOPPING
             State.Stopped,
-            State.InUseOtherUser -> STOPPED
+            State.InUseOtherUser -> ConnectionPhase.STOPPED
           }
       return ConnectionStatus(phase, host, ControlServer.isCustom(controlUrl), browseToUrl != null)
     }
