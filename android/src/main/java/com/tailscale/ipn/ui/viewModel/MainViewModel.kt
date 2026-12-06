@@ -190,7 +190,8 @@ class MainViewModel(private val appViewModel: AppViewModel) : IpnViewModel() {
           isVpnActive,
       ) { state, prefs, browseToUrl, active ->
         ConnectionStatus.compute(state, prefs?.ControlURL, browseToUrl, active)
-      }.collect { connectionStatus.set(it) }
+      }
+          .collect { connectionStatus.set(it) }
     }
 
     viewModelScope.launch {

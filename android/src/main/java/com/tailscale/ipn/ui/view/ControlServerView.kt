@@ -26,10 +26,7 @@ import com.tailscale.ipn.ui.viewModel.LoginWithCustomControlURLViewModelFactory
 // settings screen. Changing the server reconnects Tailscale and may require
 // the user to log in again.
 @Composable
-fun ControlServerView(
-    backToSettings: () -> Unit,
-    dataSource: CustomControlURLLoginDataSource,
-) {
+fun ControlServerView(backToSettings: () -> Unit, dataSource: CustomControlURLLoginDataSource) {
   val factory = remember(dataSource) { LoginWithCustomControlURLViewModelFactory(dataSource) }
   val loginViewModel: LoginWithCustomControlURLViewModel = viewModel(factory = factory)
   val error by loginViewModel.errorDialog.collectAsStateWithLifecycle()
@@ -69,9 +66,7 @@ fun ControlServerView(
     }
   }
 
-  error?.let {
-    ErrorDialog(type = it, action = { loginViewModel.clearErrorDialog() })
-  }
+  error?.let { ErrorDialog(type = it, action = { loginViewModel.clearErrorDialog() }) }
 }
 
 @Preview(showSystemUi = true)
