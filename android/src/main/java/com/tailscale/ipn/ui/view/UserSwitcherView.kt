@@ -171,9 +171,7 @@ fun UserSwitcherView(
         onDismissRequest = { deleteTarget = null },
         title = { Text(text = stringResource(R.string.delete_account_title)) },
         text = {
-          Text(
-              text = stringResource(R.string.delete_account_message, target.UserProfile.LoginName)
-          )
+          Text(text = stringResource(R.string.delete_account_message, target.UserProfile.LoginName))
         },
         confirmButton = {
           TextButton(

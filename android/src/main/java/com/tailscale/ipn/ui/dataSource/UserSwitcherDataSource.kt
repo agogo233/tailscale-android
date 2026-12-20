@@ -82,7 +82,7 @@ class UserSwitcherDataSourceImpl : UserSwitcherDataSource {
           }
           .onFailure {
             TSLog.e(tag, "Error setting wantRunning to false: ${it.message}")
-            completionHandler(result)
+            completionHandler(Result.failure(it))
           }
     }
   }
