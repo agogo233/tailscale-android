@@ -66,6 +66,7 @@ fun LoginWithCustomControlURLView(
   val loginWithCustomControlURLViewModel: LoginWithCustomControlURLViewModel =
       viewModel(factory = factory)
   val error by loginWithCustomControlURLViewModel.errorDialog.collectAsStateWithLifecycle()
+  val errorDetail by loginWithCustomControlURLViewModel.errorDetail.collectAsStateWithLifecycle()
 
   val strings =
       LoginViewStrings(
@@ -107,7 +108,11 @@ fun LoginWithCustomControlURLView(
   }
 
   error?.let {
-    ErrorDialog(type = it, action = { loginWithCustomControlURLViewModel.clearErrorDialog() })
+    ErrorDialog(
+        type = it,
+        messageOverride = errorDetail,
+        action = { loginWithCustomControlURLViewModel.clearErrorDialog() },
+    )
   }
 }
 
@@ -119,6 +124,7 @@ fun LoginWithAuthKeyView(
   val factory = remember(dataSource) { LoginWithAuthKeyViewModelFactory(dataSource) }
   val loginWithAuthKeyViewModel: LoginWithAuthKeyViewModel = viewModel(factory = factory)
   val error by loginWithAuthKeyViewModel.errorDialog.collectAsStateWithLifecycle()
+  val errorDetail by loginWithAuthKeyViewModel.errorDetail.collectAsStateWithLifecycle()
 
   val strings =
       LoginViewStrings(
@@ -149,11 +155,15 @@ fun LoginWithAuthKeyView(
       )
     }
   }
-
   // Show the error overlay if need be
-  error?.let { ErrorDialog(type = it, action = { loginWithAuthKeyViewModel.clearErrorDialog() }) }
+  error?.let {
+    ErrorDialog(
+        type = it,
+        messageOverride = errorDetail,
+        action = { loginWithAuthKeyViewModel.clearErrorDialog() },
+    )
+  }
 }
-
 @Composable
 internal fun LoginView(
     innerPadding: PaddingValues = PaddingValues(16.dp),

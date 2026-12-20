@@ -364,6 +364,7 @@ class MainActivity : ComponentActivity() {
               val mainViewNav =
                   MainViewNavigation(
                       onNavigateToSettings = { navController.navigate(SettingsRoute) },
+                      onNavigateToUserSwitcher = { navController.navigate(UserSwitcherRoute) },
                       onNavigateToPeerDetails = {
                         navController.navigate(PeerDetailsRoute(it.StableID))
                       },
@@ -406,12 +407,13 @@ class MainActivity : ComponentActivity() {
                   )
               val userSwitcherNav =
                   UserSwitcherNav(
-                      backToSettings = backTo<SettingsRoute>(),
+                      backToMain = backTo<MainRoute>(),
                       onNavigateHome = backTo<MainRoute>(),
                       onNavigateCustomControl = {
                         navController.navigate(LoginWithCustomControlRoute)
                       },
                       onNavigateToAuthKey = { navController.navigate(LoginWithAuthKeyRoute) },
+                      onNavigateToSettings = { navController.navigate(SettingsRoute) },
                   )
               val customLoginNav =
                   CustomLoginNav(

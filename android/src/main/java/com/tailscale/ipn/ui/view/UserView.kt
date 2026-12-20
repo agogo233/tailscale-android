@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
@@ -49,6 +51,7 @@ fun UserView(
     onClick: (() -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.colors(),
     actionState: UserActionState = UserActionState.NONE,
+    onDelete: (() -> Unit)? = null,
 ) {
   Box {
     var modifier: Modifier = Modifier
@@ -98,7 +101,15 @@ fun UserView(
                       null,
                       Modifier.offset(x = 6.dp),
                   )
-              UserActionState.NONE -> Unit
+              UserActionState.NONE ->
+                  onDelete?.let {
+                    IconButton(onClick = it) {
+                      Icon(
+                          Icons.Default.Delete,
+                          contentDescription = stringResource(id = R.string.delete),
+                      )
+                    }
+                  }
             }
           },
       )

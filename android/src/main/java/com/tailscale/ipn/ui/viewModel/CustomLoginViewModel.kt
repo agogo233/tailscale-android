@@ -23,6 +23,9 @@ abstract class CustomLoginViewModel : ViewModel() {
   private val _inProgress = MutableStateFlow(false)
   val inProgress: StateFlow<Boolean> = _inProgress.asStateFlow()
 
+  private val _errorDetail = MutableStateFlow<String?>(null)
+  val errorDetail: StateFlow<String?> = _errorDetail.asStateFlow()
+
   protected fun beginLogin() {
     _inProgress.value = true
     LoadingIndicator.start()
@@ -31,6 +34,14 @@ abstract class CustomLoginViewModel : ViewModel() {
   protected fun endLogin() {
     _inProgress.value = false
     LoadingIndicator.stop()
+  }
+
+  protected fun setErrorDetail(detail: String?) {
+    _errorDetail.value = detail
+  }
+
+  fun clearErrorDetail() {
+    _errorDetail.value = null
   }
 
   override fun onCleared() {
@@ -68,12 +79,16 @@ class LoginWithAuthKeyViewModel(
     beginLogin()
     loginActions.loginWithAuthKey(viewModelScope, authKey) {
       endLogin()
-      it.onFailure { _errorDialog.value = ErrorDialogType.ADD_PROFILE_FAILED }
+      it.onFailure { e ->
+        setErrorDetail(e.message)
+        _errorDialog.value = ErrorDialogType.ADD_PROFILE_FAILED
+      }
       it.onSuccess { onSuccess() }
     }
   }
 
   fun clearErrorDialog() {
+    clearErrorDetail()
     _errorDialog.value = null
   }
 }
@@ -115,7 +130,10 @@ class LoginWithCustomControlURLViewModel(
         beginLogin()
         loginActions.loginWithCustomControlURL(viewModelScope, urlStr, key) {
           endLogin()
-          it.onFailure { _errorDialog.value = ErrorDialogType.ADD_PROFILE_FAILED }
+          it.onFailure { e ->
+            setErrorDetail(e.message)
+            _errorDialog.value = ErrorDialogType.ADD_PROFILE_FAILED
+          }
           it.onSuccess { onSuccess() }
         }
       }
@@ -123,6 +141,7 @@ class LoginWithCustomControlURLViewModel(
   }
 
   fun clearErrorDialog() {
+    clearErrorDetail()
     _errorDialog.value = null
   }
 }

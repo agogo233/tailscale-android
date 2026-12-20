@@ -18,10 +18,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class UserSwitcherNav(
-    val backToSettings: () -> Unit,
+    val backToMain: () -> Unit,
     val onNavigateHome: () -> Unit,
     val onNavigateCustomControl: () -> Unit,
     val onNavigateToAuthKey: () -> Unit,
+    val onNavigateToSettings: () -> Unit,
 )
 
 class UserSwitcherViewModelFactory(
@@ -54,6 +55,10 @@ class UserSwitcherViewModel(
   // Set to a non-null value to show the appropriate error dialog
   private val _errorDialog = MutableStateFlow<ErrorDialogType?>(null)
   val errorDialog: StateFlow<ErrorDialogType?> = _errorDialog.asStateFlow()
+
+  // Optional underlying error message shown alongside the error dialog
+  private val _errorDetail = MutableStateFlow<String?>(null)
+  val errorDetail: StateFlow<String?> = _errorDetail.asStateFlow()
 
   private var selfNodeUserId: UserID? = null
 
@@ -122,11 +127,13 @@ class UserSwitcherViewModel(
     }
   }
 
-  fun showErrorDialog(type: ErrorDialogType) {
+  fun showErrorDialog(type: ErrorDialogType, detail: String? = null) {
+    _errorDetail.value = detail
     _errorDialog.value = type
   }
 
   fun clearErrorDialog() {
+    _errorDetail.value = null
     _errorDialog.value = null
   }
 }

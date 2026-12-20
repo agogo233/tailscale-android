@@ -17,6 +17,7 @@ enum class ErrorDialogType {
   LOGOUT_FAILED,
   SWITCH_USER_FAILED,
   ADD_PROFILE_FAILED,
+  DELETE_PROFILE_FAILED,
   SHARE_DEVICE_NOT_CONNECTED,
   SHARE_FAILED,
   INVALID_AUTH_KEY;
@@ -28,6 +29,7 @@ enum class ErrorDialogType {
         LOGOUT_FAILED -> R.string.logout_failed
         SWITCH_USER_FAILED -> R.string.switch_user_failed
         ADD_PROFILE_FAILED -> R.string.add_profile_failed
+        DELETE_PROFILE_FAILED -> R.string.delete_profile_failed
         SHARE_DEVICE_NOT_CONNECTED -> R.string.share_device_not_connected
         SHARE_FAILED -> R.string.taildrop_share_failed
         INVALID_AUTH_KEY -> R.string.invalidAuthKey
@@ -41,6 +43,7 @@ enum class ErrorDialogType {
         LOGOUT_FAILED -> R.string.logout_failed_title
         SWITCH_USER_FAILED -> R.string.switch_user_failed_title
         ADD_PROFILE_FAILED -> R.string.add_profile_failed_title
+        DELETE_PROFILE_FAILED -> R.string.delete_profile_failed_title
         SHARE_DEVICE_NOT_CONNECTED -> R.string.share_device_not_connected_title
         SHARE_FAILED -> R.string.taildrop_share_failed_title
         INVALID_AUTH_KEY -> R.string.invalidAuthKeyTitle
@@ -51,10 +54,14 @@ enum class ErrorDialogType {
 }
 
 @Composable
-fun ErrorDialog(type: ErrorDialogType, action: () -> Unit = {}) {
+fun ErrorDialog(
+    type: ErrorDialogType,
+    messageOverride: String? = null,
+    action: () -> Unit = {},
+) {
   ErrorDialog(
       title = type.title,
-      message = stringResource(id = type.message),
+      message = messageOverride?.takeIf { it.isNotBlank() } ?: stringResource(id = type.message),
       buttonText = type.buttonText,
       onDismiss = action,
   )

@@ -123,6 +123,7 @@ import kotlinx.coroutines.flow.emptyFlow
 // Navigation actions for the MainView
 data class MainViewNavigation(
     val onNavigateToSettings: () -> Unit,
+    val onNavigateToUserSwitcher: () -> Unit,
     val onNavigateToPeerDetails: (Tailcfg.Node) -> Unit,
     val onNavigateToExitNodes: () -> Unit,
     val onNavigateToHealth: () -> Unit,
@@ -205,13 +206,13 @@ fun MainView(
             trailingContent = {
               Box(modifier = Modifier.padding(8.dp), contentAlignment = Alignment.CenterEnd) {
                 when (user) {
-                  null -> SettingsButton { navigation.onNavigateToSettings() }
+                  null -> SettingsButton { navigation.onNavigateToUserSwitcher() }
                   else -> {
                     Avatar(
                         profile = user,
                         size = 36,
                         isTv = isAndroidTV(),
-                        { navigation.onNavigateToSettings() },
+                        { navigation.onNavigateToUserSwitcher() },
                         isFocusable = true,
                     )
                   }
@@ -1140,6 +1141,7 @@ fun MainViewPreview() {
       {},
       MainViewNavigation(
           onNavigateToSettings = {},
+          onNavigateToUserSwitcher = {},
           onNavigateToPeerDetails = {},
           onNavigateToExitNodes = {},
           onNavigateToHealth = {},

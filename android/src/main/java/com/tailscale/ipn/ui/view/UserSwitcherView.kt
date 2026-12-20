@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -49,6 +50,7 @@ import com.tailscale.ipn.ui.model.Tailcfg
 import com.tailscale.ipn.ui.theme.AppTheme
 import com.tailscale.ipn.ui.util.AndroidTVUtil
 import com.tailscale.ipn.ui.util.Lists
+import com.tailscale.ipn.ui.util.LoadingIndicator
 import com.tailscale.ipn.ui.util.itemsWithDividers
 import com.tailscale.ipn.ui.viewModel.UserSwitcherNav
 import com.tailscale.ipn.ui.viewModel.UserSwitcherViewModel
@@ -71,8 +73,10 @@ fun UserSwitcherView(
   val currentUser by userSwitcherViewModel.loggedInUser.collectAsStateWithLifecycle()
   val netmapState by userSwitcherViewModel.netmap.collectAsStateWithLifecycle()
   val showErrorDialog by userSwitcherViewModel.errorDialog.collectAsStateWithLifecycle()
+  val errorDetail by userSwitcherViewModel.errorDetail.collectAsStateWithLifecycle()
 
   var showDeleteDialog by remember { mutableStateOf(false) }
+  var deleteTarget by remember { mutableStateOf<IpnLocal.LoginProfile?>(null) }
   val capabilityIsOwner = "https://tailscale.com/cap/is-owner"
   val isOwner = netmapState?.hasCap(capabilityIsOwner) == true
 
@@ -85,50 +89,111 @@ fun UserSwitcherView(
   // "switching users" state globally (if ipnState is insufficient)
   var nextUserId by remember { mutableStateOf<String?>(null) }
 
-  UserSwitcherScreen(
-      state =
-          UserSwitcherUIState(
-              showHeaderMenu = menuExpanded,
-              showErrorDialog = showErrorDialog,
-              users = users.orEmpty(),
-              currentUser = currentUser,
-              nextUserId = nextUserId,
-          ),
-      toggleHeaderMenu = { menuExpanded = it },
-      switchProfile = { profile ->
-        nextUserId = profile.ID
-        userSwitcherViewModel.switchProfile(profile) { result ->
-          if (result.isFailure) {
-            userSwitcherViewModel.showErrorDialog(ErrorDialogType.LOGOUT_FAILED)
-            nextUserId = null
-          } else {
-            userSwitcherNav.onNavigateHome()
+  LoadingIndicator.Wrap {
+    UserSwitcherScreen(
+        state =
+            UserSwitcherUIState(
+                showHeaderMenu = menuExpanded,
+                showErrorDialog = showErrorDialog,
+                users = users.orEmpty(),
+                currentUser = currentUser,
+                nextUserId = nextUserId,
+            ),
+        toggleHeaderMenu = { menuExpanded = it },
+        switchProfile = { profile ->
+          nextUserId = profile.ID
+          LoadingIndicator.start()
+          userSwitcherViewModel.switchProfile(profile) { result ->
+            LoadingIndicator.stop()
+            if (result.isFailure) {
+              userSwitcherViewModel.showErrorDialog(
+                  ErrorDialogType.SWITCH_USER_FAILED,
+                  result.exceptionOrNull()?.message,
+              )
+              nextUserId = null
+            } else {
+              userSwitcherNav.onNavigateHome()
+            }
           }
-        }
-      },
-      addProfile = {
-        userSwitcherViewModel.addProfile { result ->
-          if (result.isFailure) {
-            userSwitcherViewModel.showErrorDialog(ErrorDialogType.ADD_PROFILE_FAILED)
+        },
+        addProfile = {
+          userSwitcherViewModel.addProfile { result ->
+            if (result.isFailure) {
+              userSwitcherViewModel.showErrorDialog(
+                  ErrorDialogType.ADD_PROFILE_FAILED,
+                  result.exceptionOrNull()?.message,
+              )
+            }
           }
-        }
-      },
-      logout = {
-        userSwitcherViewModel.logout { result ->
-          result
-              .onSuccess { userSwitcherNav.onNavigateHome() }
-              .onFailure { userSwitcherViewModel.showErrorDialog(ErrorDialogType.LOGOUT_FAILED) }
-        }
-      },
-      login = { userSwitcherViewModel.login() },
-      showDeleteDialog = { showDeleteDialog = true },
-      nav = userSwitcherNav,
-      isTv = AndroidTVUtil.isAndroidTV(),
-  )
+        },
+        logout = {
+          userSwitcherViewModel.logout { result ->
+            result
+                .onSuccess { userSwitcherNav.onNavigateHome() }
+                .onFailure {
+                  userSwitcherViewModel.showErrorDialog(
+                      ErrorDialogType.LOGOUT_FAILED,
+                      it.message,
+                  )
+                }
+          }
+        },
+        requestDelete = { profile -> deleteTarget = profile },
+        login = { userSwitcherViewModel.login() },
+        showDeleteDialog = { showDeleteDialog = true },
+        nav = userSwitcherNav,
+        isTv = AndroidTVUtil.isAndroidTV(),
+    )
+  }
 
   // Show the error overlay if need be
   showErrorDialog?.let {
-    ErrorDialog(type = it, action = { userSwitcherViewModel.clearErrorDialog() })
+    ErrorDialog(
+        type = it,
+        messageOverride = errorDetail,
+        action = { userSwitcherViewModel.clearErrorDialog() },
+    )
+  }
+
+  val performDelete: (IpnLocal.LoginProfile) -> Unit = { profile ->
+    userSwitcherViewModel.deleteProfile(profile) { result ->
+      if (result.isFailure) {
+        userSwitcherViewModel.showErrorDialog(
+            ErrorDialogType.DELETE_PROFILE_FAILED,
+            result.exceptionOrNull()?.message,
+        )
+      }
+    }
+  }
+
+  deleteTarget?.let { target ->
+    AlertDialog(
+        onDismissRequest = { deleteTarget = null },
+        title = { Text(text = stringResource(R.string.delete_account_title)) },
+        text = {
+          Text(
+              text = stringResource(R.string.delete_account_message, target.UserProfile.LoginName)
+          )
+        },
+        confirmButton = {
+          TextButton(
+              onClick = {
+                deleteTarget = null
+                performDelete(target)
+              }
+          ) {
+            Text(
+                text = stringResource(R.string.delete),
+                color = MaterialTheme.colorScheme.error,
+            )
+          }
+        },
+        dismissButton = {
+          TextButton(onClick = { deleteTarget = null }) {
+            Text(text = stringResource(R.string.cancel))
+          }
+        },
+    )
   }
 
   if (showDeleteDialog) {
@@ -225,6 +290,7 @@ private fun UserSwitcherScreen(
     switchProfile: (IpnLocal.LoginProfile) -> Unit,
     addProfile: () -> Unit,
     logout: () -> Unit,
+    requestDelete: (IpnLocal.LoginProfile) -> Unit,
     login: () -> Unit,
     showDeleteDialog: () -> Unit,
     nav: UserSwitcherNav,
@@ -234,7 +300,7 @@ private fun UserSwitcherScreen(
       topBar = {
         Header(
             R.string.accounts,
-            onBack = nav.backToSettings,
+            onBack = nav.backToMain,
             isTv = isTv,
             actions = {
               Row {
@@ -250,6 +316,9 @@ private fun UserSwitcherScreen(
                         nav.onNavigateToAuthKey()
                       },
                   )
+                }
+                IconButton(onClick = nav.onNavigateToSettings) {
+                  Icon(Icons.Outlined.Settings, contentDescription = "settings")
                 }
                 IconButton(onClick = { toggleHeaderMenu(!state.showHeaderMenu) }) {
                   Icon(Icons.Default.MoreVert, "menu")
@@ -275,6 +344,7 @@ private fun UserSwitcherScreen(
                 isTv = isTv,
                 actionState = state,
                 onClick = { switchProfile(user) },
+                onDelete = { requestDelete(user) },
             )
           }
         }
@@ -352,14 +422,16 @@ private fun UserSwitcherViewPreview() {
         switchProfile = {},
         addProfile = {},
         logout = {},
+        requestDelete = {},
         login = {},
         showDeleteDialog = {},
         nav =
             UserSwitcherNav(
-                backToSettings = {},
+                backToMain = {},
                 onNavigateHome = {},
                 onNavigateCustomControl = {},
                 onNavigateToAuthKey = {},
+                onNavigateToSettings = {},
             ),
         isTv = false,
     )
