@@ -122,7 +122,6 @@ import kotlinx.coroutines.flow.emptyFlow
 
 // Navigation actions for the MainView
 data class MainViewNavigation(
-    val onNavigateToSettings: () -> Unit,
     val onNavigateToUserSwitcher: () -> Unit,
     val onNavigateToPeerDetails: (Tailcfg.Node) -> Unit,
     val onNavigateToExitNodes: () -> Unit,
@@ -1145,7 +1144,6 @@ fun MainViewPreview() {
   MainView(
       {},
       MainViewNavigation(
-          onNavigateToSettings = {},
           onNavigateToUserSwitcher = {},
           onNavigateToPeerDetails = {},
           onNavigateToExitNodes = {},

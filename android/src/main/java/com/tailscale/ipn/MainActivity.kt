@@ -294,8 +294,14 @@ class MainActivity : ComponentActivity() {
             ) {
               val mainViewNav =
                   MainViewNavigation(
-                      onNavigateToSettings = { navController.navigate(SettingsRoute) },
-                      onNavigateToUserSwitcher = { navController.navigate(UserSwitcherRoute) },
+                      onNavigateToUserSwitcher = {
+                        // UserSwitcher lives in the settings graph: popping the
+                        // graph's start destination keeps a direct Main entry's
+                        // back button pointing at Main instead of Settings.
+                        navController.navigate(UserSwitcherRoute) {
+                          popUpTo<SettingsRoute> { inclusive = true }
+                        }
+                      },
                       onNavigateToPeerDetails = {
                         navController.navigate(PeerDetailsRoute(it.StableID))
                       },

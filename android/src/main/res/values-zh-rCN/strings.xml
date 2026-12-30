@@ -127,7 +127,6 @@
     <string name="remove_profile_failed_title">无法移除账户</string>
     <string name="remove_profile_failed">请重试移除该账户。</string>
     <string name="add_profile_failed">无法添加新配置文件。请重试。</string>
-    <string name="delete">删除</string>
     <string name="invalidCustomUrl">请输入有效的 URL，格式如 https://server.com</string>
     <string name="invalidCustomURLTitle">URL 无效</string>
     <string name="custom_control_menu">通过其他控制服务器添加账户</string>

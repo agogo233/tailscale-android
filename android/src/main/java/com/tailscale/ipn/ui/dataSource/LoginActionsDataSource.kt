@@ -90,9 +90,15 @@ class LoginActionsDataSourceImpl :
     val finalMaskedPrefs = maskedPrefs?.deepCopy() ?: Ipn.MaskedPrefs()
 
     // Use the custom control server the user last picked, unless they chose a
-    // server explicitly in this flow.
+    // server explicitly in this flow. An auth key always belongs to the service
+    // that issued it, so never route an auth-key login through the remembered
+    // server.
     val rememberedUrl = ControlURLStore.load()
-    if (ControlServer.isCustom(rememberedUrl) && finalMaskedPrefs.ControlURLSet != true) {
+    if (
+        authKey == null &&
+            ControlServer.isCustom(rememberedUrl) &&
+            finalMaskedPrefs.ControlURLSet != true
+    ) {
       finalMaskedPrefs.ControlURL = rememberedUrl
     }
 
