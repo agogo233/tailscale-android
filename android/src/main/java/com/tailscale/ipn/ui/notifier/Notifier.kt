@@ -263,17 +263,14 @@ object Notifier {
 
     val removed = notify.PeersRemoved
     val changed = notify.PeersChanged
+    val hasPeerDelta = !removed.isNullOrEmpty() || !changed.isNullOrEmpty()
 
     // A peer delta without a self node has no tailnet context (e.g. mid
     // profile switch, before the new profile's self node is ready). Dropping
     // it prevents merging peers from a different tailnet. A subsequent
     // SelfChange or InitialStatus carries the full peer snapshot and rebuilds
     // the map.
-    if (
-        self == null &&
-            initial == null &&
-            (!removed.isNullOrEmpty() || !changed.isNullOrEmpty())
-    ) {
+    if (self == null && initial == null && hasPeerDelta) {
       return
     }
 
