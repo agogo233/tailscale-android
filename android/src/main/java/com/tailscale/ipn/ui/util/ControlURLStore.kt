@@ -21,11 +21,25 @@ object ControlURLStore {
     }
   }
 
+  // Remembers a custom control server URL entered by the user. Pass null to
+  // forget the remembered URL (e.g. when the user switches back to the official
+  // service).
   fun save(url: String?) {
     try {
-      App.get().getEncryptedPrefs().edit().putString(KEY, url).apply()
+      val edit = App.get().getEncryptedPrefs().edit()
+      if (url == null) {
+        edit.remove(KEY)
+      } else {
+        edit.putString(KEY, url)
+      }
+      edit.apply()
     } catch (e: Exception) {
       TSLog.e(TAG, "failed to save last control URL: ${e.message}")
     }
+  }
+
+  // Forgets the remembered URL.
+  fun clear() {
+    save(null)
   }
 }

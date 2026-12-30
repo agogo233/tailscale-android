@@ -20,11 +20,16 @@ android {
   compileSdk = providers.gradleProperty("androidCompileSdk").get().toInt()
 
   signingConfigs {
-    create("release") {
-      storeFile = file(System.getenv("SIGN_STORE_FILE") ?: "/dev/null")
-      storePassword = System.getenv("SIGN_STORE_PASSWORD") ?: ""
-      keyAlias = System.getenv("SIGN_KEY_ALIAS") ?: ""
-      keyPassword = System.getenv("SIGN_STORE_PASSWORD") ?: ""
+    // Only when a keystore is provided (make release-apk-arm64-v8a / CI).
+    // Without one the release buildType stays unsigned, so `make release`
+    // (which signs the AAB with jarsigner afterwards) keeps working.
+    System.getenv("SIGN_STORE_FILE")?.let { keystore ->
+      create("release") {
+        storeFile = file(keystore)
+        storePassword = System.getenv("SIGN_STORE_PASSWORD") ?: ""
+        keyAlias = System.getenv("SIGN_KEY_ALIAS") ?: ""
+        keyPassword = System.getenv("SIGN_STORE_PASSWORD") ?: ""
+      }
     }
   }
 
@@ -64,7 +69,7 @@ android {
     debug { manifestPlaceholders["leanbackRequired"] = isTV() }
 
     release {
-      signingConfig = signingConfigs.getByName("release")
+      signingConfigs.findByName("release")?.let { signingConfig = it }
       manifestPlaceholders["leanbackRequired"] = isTV()
       isMinifyEnabled = true
       isShrinkResources = true

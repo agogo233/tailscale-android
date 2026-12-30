@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class UserSwitcherNav(
-    val backToMain: () -> Unit,
+    val backToSettings: () -> Unit,
     val onNavigateHome: () -> Unit,
     val onNavigateCustomControl: () -> Unit,
     val onNavigateToAuthKey: () -> Unit,
@@ -100,11 +100,20 @@ class UserSwitcherViewModel(
     dataSource.logout(viewModelScope, completionHandler)
   }
 
+  // Guards against two switchProfile calls running at once (e.g. a fast
+  // double tap while the first switch is still in flight).
+  private var switchingInFlight = false
+
   fun switchProfile(
       profile: IpnLocal.LoginProfile,
       completionHandler: (Result<String>) -> Unit,
   ) {
-    dataSource.switchProfile(viewModelScope, profile, completionHandler)
+    if (switchingInFlight) return
+    switchingInFlight = true
+    dataSource.switchProfile(viewModelScope, profile) { result ->
+      switchingInFlight = false
+      completionHandler(result)
+    }
   }
 
   fun addProfile(completionHandler: (Result<String>) -> Unit) {

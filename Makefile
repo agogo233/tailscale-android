@@ -52,8 +52,8 @@ DEBUG_APK := tailscale-debug.apk
 RELEASE_AAB := tailscale-release.aab
 RELEASE_TV_AAB := tailscale-tv-release.aab
 
-# Map legacy JKS_* env vars to SIGN_* for Gradle signingConfigs.
-# CI sets SIGN_* directly; local devs can use JKS_* or SIGN_*.
+# Map JKS_* env vars to SIGN_* for Gradle signingConfigs (used by
+# release-apk-arm64-v8a and CI).
 SIGN_STORE_FILE ?= $(JKS_PATH)
 SIGN_STORE_PASSWORD ?= $(JKS_PASSWORD)
 SIGN_KEY_ALIAS ?= $(JKS_ALIAS)
@@ -405,9 +405,10 @@ checkandroidsdk: ## Check that Android SDK is installed
 		\tANDROID_SDK_ROOT=$(ANDROID_SDK_ROOT)\n\n\
 		See README.md for instructions on how to install the prerequisites.\n"; exit 1)
 
-.PHONY: go-test                                                                                                                                                                                                 
-  go-test: ## Run the Go tests (excludes packages requiring Android NDK)                                                                                                                                                                                     
-	./tool/go test $$(./tool/go list ./... | grep -v '^github.com/tailscale/tailscale-android/libtailscale$$')    
+.PHONY: go-test
+go-test: ## Run the Go tests (excludes packages requiring Android NDK)
+	./tool/go test $$(./tool/go list ./... | grep -v '^github.com/tailscale/tailscale-android/libtailscale$$')
+	./tool/go test ./libtailscale/multitun.go ./libtailscale/multitun_test.go
 
 .PHONY: test
 test: gradle-dependencies ## Run the Android tests

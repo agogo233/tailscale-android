@@ -25,6 +25,7 @@ data class ConnectionStatus(
     val serverHost: String?,
     val isCustomServer: Boolean,
     val waitingForBrowser: Boolean,
+    val vpnActive: Boolean,
 ) {
   companion object {
     fun compute(
@@ -48,7 +49,13 @@ data class ConnectionStatus(
             State.Stopped,
             State.InUseOtherUser -> ConnectionPhase.STOPPED
           }
-      return ConnectionStatus(phase, host, ControlServer.isCustom(controlUrl), browseToUrl != null)
+      return ConnectionStatus(
+          phase,
+          host,
+          ControlServer.isCustom(controlUrl),
+          browseToUrl != null,
+          vpnActive,
+      )
     }
   }
 }

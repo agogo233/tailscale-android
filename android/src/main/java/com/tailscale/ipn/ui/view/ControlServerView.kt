@@ -52,7 +52,9 @@ fun ControlServerView(backToSettings: () -> Unit, dataSource: CustomControlURLLo
       }
   ) { innerPadding ->
     val inProgress by loginViewModel.inProgress.collectAsStateWithLifecycle()
-    val initialUrl = remember { Notifier.prefs.value?.ControlURL ?: ControlURLStore.load() ?: "" }
+    val initialUrl = remember {
+      Notifier.prefs.value?.ControlURL?.takeIf { it.isNotBlank() } ?: ControlURLStore.load() ?: ""
+    }
     LoadingIndicator.Wrap {
       LoginView(
           innerPadding = innerPadding,

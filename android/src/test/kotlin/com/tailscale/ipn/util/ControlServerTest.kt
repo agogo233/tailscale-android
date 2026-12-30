@@ -20,7 +20,7 @@ class ControlServerTest {
   }
 
   @Test
-  fun unsetAndPlaceholderUrlsAreUnknown() {
+  fun unsetAndUnparseableUrlsAreUnknown() {
     assertNull(ControlServer.hostname(null))
     assertNull(ControlServer.hostname(""))
     assertNull(ControlServer.hostname("<server_Address>"))

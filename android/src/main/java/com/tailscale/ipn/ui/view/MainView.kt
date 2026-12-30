@@ -84,7 +84,6 @@ import com.tailscale.ipn.App
 import com.tailscale.ipn.R
 import com.tailscale.ipn.mdm.MDMSettings
 import com.tailscale.ipn.mdm.ShowHide
-import com.tailscale.ipn.ui.Links
 import com.tailscale.ipn.ui.model.ConnectionPhase
 import com.tailscale.ipn.ui.model.ConnectionStatus
 import com.tailscale.ipn.ui.model.Ipn
@@ -92,6 +91,7 @@ import com.tailscale.ipn.ui.model.IpnLocal
 import com.tailscale.ipn.ui.model.Netmap
 import com.tailscale.ipn.ui.model.Permissions
 import com.tailscale.ipn.ui.model.Tailcfg
+import com.tailscale.ipn.ui.navigation.Links
 import com.tailscale.ipn.ui.theme.customErrorContainer
 import com.tailscale.ipn.ui.theme.disabled
 import com.tailscale.ipn.ui.theme.errorButton
@@ -302,8 +302,13 @@ private fun statusText(status: ConnectionStatus): String {
         if (host != null) stringResource(R.string.connecting_to_server, host)
         else stringResource(R.string.starting)
     ConnectionPhase.NEEDS_LOGIN ->
-        if (status.waitingForBrowser) stringResource(R.string.waiting_for_login)
-        else stringResource(R.string.please_login)
+        if (!status.vpnActive) {
+          stringResource(R.string.connect_to_vpn)
+        } else if (status.waitingForBrowser) {
+          stringResource(R.string.waiting_for_login)
+        } else {
+          stringResource(R.string.please_login)
+        }
     ConnectionPhase.NEEDS_AUTH -> stringResource(R.string.needs_machine_auth)
     ConnectionPhase.ESTABLISHING_TUNNEL -> stringResource(R.string.establishing_tunnel)
     ConnectionPhase.CONNECTED ->

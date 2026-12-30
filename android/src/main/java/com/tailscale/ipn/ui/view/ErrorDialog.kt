@@ -17,10 +17,10 @@ enum class ErrorDialogType {
   LOGOUT_FAILED,
   SWITCH_USER_FAILED,
   ADD_PROFILE_FAILED,
-  DELETE_PROFILE_FAILED,
   SHARE_DEVICE_NOT_CONNECTED,
   SHARE_FAILED,
-  INVALID_AUTH_KEY;
+  INVALID_AUTH_KEY,
+  REMOVE_PROFILE_FAILED;
 
   val message: Int
     get() {
@@ -29,10 +29,10 @@ enum class ErrorDialogType {
         LOGOUT_FAILED -> R.string.logout_failed
         SWITCH_USER_FAILED -> R.string.switch_user_failed
         ADD_PROFILE_FAILED -> R.string.add_profile_failed
-        DELETE_PROFILE_FAILED -> R.string.delete_profile_failed
         SHARE_DEVICE_NOT_CONNECTED -> R.string.share_device_not_connected
         SHARE_FAILED -> R.string.taildrop_share_failed
         INVALID_AUTH_KEY -> R.string.invalidAuthKey
+        REMOVE_PROFILE_FAILED -> R.string.remove_profile_failed
       }
     }
 
@@ -43,10 +43,10 @@ enum class ErrorDialogType {
         LOGOUT_FAILED -> R.string.logout_failed_title
         SWITCH_USER_FAILED -> R.string.switch_user_failed_title
         ADD_PROFILE_FAILED -> R.string.add_profile_failed_title
-        DELETE_PROFILE_FAILED -> R.string.delete_profile_failed_title
         SHARE_DEVICE_NOT_CONNECTED -> R.string.share_device_not_connected_title
         SHARE_FAILED -> R.string.taildrop_share_failed_title
         INVALID_AUTH_KEY -> R.string.invalidAuthKeyTitle
+        REMOVE_PROFILE_FAILED -> R.string.remove_profile_failed_title
       }
     }
 

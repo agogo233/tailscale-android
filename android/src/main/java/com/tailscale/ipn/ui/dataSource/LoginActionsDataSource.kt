@@ -66,6 +66,8 @@ class LoginActionsDataSourceImpl :
       result.onSuccess {
         if (ControlServer.isCustom(controlURL)) {
           ControlURLStore.save(controlURL)
+        } else {
+          ControlURLStore.clear()
         }
       }
       completionHandler(result)
@@ -87,10 +89,11 @@ class LoginActionsDataSourceImpl :
 
     val finalMaskedPrefs = maskedPrefs?.deepCopy() ?: Ipn.MaskedPrefs()
 
-    // Inject ControlURL from build-time constant if set (e.g. by CI <server_Address> replacement)
-    val buildControlUrl = Ipn.Prefs().ControlURL
-    if (ControlServer.isCustom(buildControlUrl) && finalMaskedPrefs.ControlURLSet != true) {
-      finalMaskedPrefs.ControlURL = buildControlUrl
+    // Use the custom control server the user last picked, unless they chose a
+    // server explicitly in this flow.
+    val rememberedUrl = ControlURLStore.load()
+    if (ControlServer.isCustom(rememberedUrl) && finalMaskedPrefs.ControlURLSet != true) {
+      finalMaskedPrefs.ControlURL = rememberedUrl
     }
 
     // Don't set WantRunning=true here. Setting it in editPrefs() triggers cc.Login(LoginDefault)
